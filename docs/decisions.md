@@ -83,4 +83,26 @@ This log records key engineering decisions and assumptions made during Attempt 1
    - `lib/health-profile.ts` and `HealthProfileDrawer` persist user age band, respiratory/cardiovascular sensitivity, and activity level exclusively in `localStorage` (`breathetrace.health_profile.v1`), never transmitting it to API routes.
    - Personal guidance follows strict safety rules: calm non-alarmist tone, non-medical disclaimer, fitted N95/FFP2 respirator guidance for elevated PM2.5, and explicit caution against false reassurance whenever `confidence === "Low"`.
 
+## 2026-11-29 — Step 2e Decisions
+
+1. **Canonical JSON & Determinism (`lib/integrity/`)**
+   - `canonicalizeValue()` sorts object keys in UTF-16 code-unit order, omits `undefined` keys, rejects `NaN`/`Infinity`, and normalizes `-0` to `0`.
+   - All numeric snapshot hourly inputs and derived summary statistics are rounded deterministically via `roundFixed()` (`2` decimals for concentrations/means/percentiles, `1` decimal for completeness & exceedance percentages, `0` decimals for integer hour/day counts) before hashing and comparison.
+   - Timestamps are stored as UTC ISO strings (`YYYY-MM-DDTHH:mm:ss.sssZ`), while diurnal (0–23h), weekday/weekend, and worst-5-day groupings are computed deterministically in `snapshot.period.timezone` (default `Asia/Kolkata`) via `Intl.DateTimeFormat`.
+   - Snapshot hash = `SHA-256(toCanonicalJson({ algoVersion: "evidence-v1.0.0", snapshot }))`. Verification recomputes strictly from the stored snapshot and never fetches live upstream data.
+
+2. **70% Completeness Gate & Model-Estimate Transparency**
+   - `computeEvidenceReport` requires both PM2.5 completeness and overall 6-pollutant completeness to be at least `70.0%` (`69.0%` refuses; `70.0%` passes). Below 70%, claims, neutral letter, and PDF download (HTTP 422) are refused with clear guidance on collecting sufficient coverage.
+   - Daily 24h exceedance days count calendar days (in the report's stated timezone) with at least 16 valid hourly observations whose daily mean exceeds the threshold.
+   - Every statistic returns `{ value, unit, n, completeness, sources, confidence }` and explicitly states that Attempt 1 uses Open-Meteo/CAMS model estimates (`Medium` confidence when ≥70% complete, `Low` for demo/insufficient datasets), not ground-station measurements.
+
+3. **Pure-JS 3-Page PDF (`pdf-lib` + `qrcode`)**
+   - Chosen over headless Chromium to ensure zero-binary, reliable execution on Vercel serverless functions.
+   - Outputs 3 A4 pages with Report ID + short SHA-256 hash on every page, QR code pointing to `/v/{id}`, vector diurnal chart on Page 2, worst 5 days + provenance + neutral letter on Page 3, and a diagonal `"ILLUSTRATIVE DEMO DATA"` watermark on every page of demo/sample reports.
+
+4. **Immutable Postgres Persistence & Generated Sample Report**
+   - When `DATABASE_URL` (Neon Postgres) is configured, reports are stored immutably in `evidence_reports` and revisions link to prior reports via `supersedes_id` with incremented `version`.
+   - Without `DATABASE_URL`, saving new reports is disabled (`503 PERSISTENCE_NOT_CONFIGURED`) with a clear UI notice, while `data/demo/sample-report.json` (generated via `scripts/generate-sample-report.ts` using `lib/evidence` + `lib/integrity`) remains fully verifiable at `/v/sample-demo-report`.
+
+
 
