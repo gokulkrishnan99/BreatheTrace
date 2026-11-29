@@ -52,3 +52,23 @@ This log records key engineering decisions and assumptions made during Attempt 1
    - India CPCB NAQI Severe bands (`>250`, `>430`, `>400`, `>748`, `>1600`, `>34`) are open-ended in the official table and are stored as `cHigh: null`. `lib/standards/aqi.ts` extrapolates linearly using the preceding band's slope and clamps within `[401, 500]`.
    - Discrete decimal rounding gaps between adjacent breakpoints (e.g., US EPA PM2.5 `9.0` to `9.1`) map deterministically to the nearest boundary (`iHigh` or `nextBand.iLow`).
    - Static JSON imports in `lib/standards/loader.ts` ensure Next.js/Vercel serverless functions bundle `data/standards/*.json` reliably without runtime filesystem path issues, while still validating every payload with Zod on startup.
+
+## 2026-11-29 — Step 2c Decisions
+
+1. **Open-Meteo Air Quality & Geocoding (No Keys Required)**
+   - Attempt 1 uses Open-Meteo Air Quality (`air-quality-api.open-meteo.com`) for current, 48-hour forecast, and up to 90-day hourly history in UTC (`pm2_5`, `pm10`, `nitrogen_dioxide`, `ozone`, `sulphur_dioxide`, `carbon_monoxide`), and Open-Meteo Geocoding (`geocoding-api.open-meteo.com`) for place search.
+   - Coordinates are rounded to 2 decimal places (~1.1 km grid cell) before caching or querying.
+
+2. **Quality Control & Attempt 1 Confidence Cap**
+   - `lib/sources/qc.ts` rejects negative concentrations and flags >6 consecutive identical non-zero values as stuck.
+   - Because Open-Meteo reports CO in `µg/m³` (where typical urban concentrations are ~500–3000 µg/m³), the spike threshold is `> 1000 µg/m³` for PM2.5, PM10, NO2, O3, and SO2, and `> 50000 µg/m³` (50 mg/m³) for CO.
+   - Without Attempt 2 ground-station residual calibration, fresh complete Open-Meteo model estimates are capped at `Medium` confidence; stale (>3 h), incomplete (<70%), QC-flagged, or demo datasets are marked `Low`.
+
+3. **Analytical 48h Forecast Uncertainty Envelope**
+   - Because Open-Meteo Air Quality provides deterministic CAMS/ECMWF hourly values without ensemble quantiles, Attempt 1 attaches an explicit analytical uncertainty band widening linearly from ±15% at hour 0 to ±35% at hour 48 (minimum ±2 µg/m³ for PM2.5).
+
+4. **Failure Matrix & Strict Historical Integrity**
+   - Resilient fetch wrapper uses a 6.5 s timeout, exponential backoff (up to 2 retries on 429/5xx/network/timeout), and a per-upstream circuit breaker (`3` consecutive failures, `30 s` cooldown).
+   - For current air and 48h forecast, failure falls back from `live -> stale cache (labelled stale) -> labelled demo fallback ("Illustrative demo data, not real measurements")`.
+   - For live historical queries (`/api/history-stats`), if both Open-Meteo and cached snapshots fail, the API returns HTTP `503` instead of silently substituting synthetic data.
+
