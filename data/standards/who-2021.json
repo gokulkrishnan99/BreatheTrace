@@ -5,10 +5,95 @@
   "shortName": "WHO 2021",
   "region": "Global",
   "authority": "World Health Organization",
-  "source_url": null,
-  "version": null,
-  "retrievedAt": null,
+  "source_url": "https://www.who.int/publications/i/item/9789240034228",
+  "version": "2021 (published 22 September 2021; ISBN 978-92-4-003422-8)",
+  "retrievedAt": "2026-11-29",
   "verificationStatus": "verify before release",
-  "notes": "Empty template. Populate all thresholds only from the official WHO 2021 Air Quality Guidelines publication.",
-  "thresholds": []
+  "notes": "Primary source: WHO Global Air Quality Guidelines (2021); also mirrored on NCBI Bookshelf (https://www.ncbi.nlm.nih.gov/books/NBK574582/). 1-hour NO2 (200 ug/m3) and 8-hour CO (10 mg/m3) are retained valid short-term guidelines from earlier WHO editions.",
+  "thresholds": [
+    {
+      "pollutant": "pm2_5",
+      "averagingPeriod": "annual",
+      "unit": "ug/m3",
+      "limit": 5,
+      "notes": "Arithmetic mean"
+    },
+    {
+      "pollutant": "pm2_5",
+      "averagingPeriod": "24h",
+      "unit": "ug/m3",
+      "limit": 15,
+      "notes": "99th percentile (~3-4 exceedance days/year)"
+    },
+    {
+      "pollutant": "pm10",
+      "averagingPeriod": "annual",
+      "unit": "ug/m3",
+      "limit": 15,
+      "notes": "Arithmetic mean"
+    },
+    {
+      "pollutant": "pm10",
+      "averagingPeriod": "24h",
+      "unit": "ug/m3",
+      "limit": 45,
+      "notes": "99th percentile (~3-4 exceedance days/year)"
+    },
+    {
+      "pollutant": "o3",
+      "averagingPeriod": "peak_season",
+      "unit": "ug/m3",
+      "limit": 60,
+      "notes": "Average of daily maximum 8-hour mean O3 concentration in the six consecutive months with the highest six-month running-average O3 concentration"
+    },
+    {
+      "pollutant": "o3",
+      "averagingPeriod": "8h",
+      "unit": "ug/m3",
+      "limit": 100,
+      "notes": "99th percentile (~3-4 exceedance days/year)"
+    },
+    {
+      "pollutant": "no2",
+      "averagingPeriod": "annual",
+      "unit": "ug/m3",
+      "limit": 10,
+      "notes": "Arithmetic mean"
+    },
+    {
+      "pollutant": "no2",
+      "averagingPeriod": "24h",
+      "unit": "ug/m3",
+      "limit": 25,
+      "notes": "99th percentile (~3-4 exceedance days/year)"
+    },
+    {
+      "pollutant": "no2",
+      "averagingPeriod": "1h",
+      "unit": "ug/m3",
+      "limit": 200,
+      "notes": "Retained valid short-term guideline from prior WHO editions"
+    },
+    {
+      "pollutant": "so2",
+      "averagingPeriod": "24h",
+      "unit": "ug/m3",
+      "limit": 40,
+      "notes": "99th percentile (~3-4 exceedance days/year)"
+    },
+    {
+      "pollutant": "co",
+      "averagingPeriod": "24h",
+      "unit": "mg/m3",
+      "limit": 4,
+      "notes": "99th percentile (~3-4 exceedance days/year)"
+    },
+    {
+      "pollutant": "co",
+      "averagingPeriod": "8h",
+      "unit": "mg/m3",
+      "limit": 10,
+      "notes": "Retained valid short-term guideline from prior WHO editions"
+    }
+  ]
 }

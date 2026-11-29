@@ -5,12 +5,226 @@
   "shortName": "India NAQI",
   "region": "India",
   "authority": "Central Pollution Control Board (CPCB)",
-  "source_url": null,
-  "version": null,
-  "retrievedAt": null,
+  "source_url": "https://cpcb.nic.in/National-Air-Quality-Index/",
+  "version": "NAQI 2014 (launched 17 October 2014) & NAAQS 2009 (notified 18 November 2009)",
+  "retrievedAt": "2026-11-29",
   "verificationStatus": "verify before release",
-  "notes": "Empty template. Populate NAQI breakpoints and NAAQS thresholds only from official CPCB documentation.",
-  "categories": [],
-  "breakpoints": {},
-  "thresholds": []
+  "notes": "NAQI breakpoints from CPCB National Air Quality Index (https://cpcb.nic.in/National-Air-Quality-Index/); regulatory thresholds from CPCB NAAQS 2009 for Industrial, Residential, Rural and Other Areas (https://cpcb.nic.in/air-quality-standard/). Top Severe bands are open-ended in CPCB tables (cHigh: null).",
+  "categories": [
+    {
+      "id": "good",
+      "label": "Good",
+      "aqiMin": 0,
+      "aqiMax": 50,
+      "severity": "good",
+      "healthGuidance": "Minimal impact.",
+      "colorToken": "aqi-good"
+    },
+    {
+      "id": "satisfactory",
+      "label": "Satisfactory",
+      "aqiMin": 51,
+      "aqiMax": 100,
+      "severity": "satisfactory",
+      "healthGuidance": "Minor breathing discomfort to sensitive people.",
+      "colorToken": "aqi-satisfactory"
+    },
+    {
+      "id": "moderate",
+      "label": "Moderately Polluted",
+      "aqiMin": 101,
+      "aqiMax": 200,
+      "severity": "moderate",
+      "healthGuidance": "Breathing discomfort to people with lung disease, asthma, heart disease, children, and older adults.",
+      "colorToken": "aqi-moderate"
+    },
+    {
+      "id": "poor",
+      "label": "Poor",
+      "aqiMin": 201,
+      "aqiMax": 300,
+      "severity": "poor",
+      "healthGuidance": "Breathing discomfort to most people on prolonged exposure.",
+      "colorToken": "aqi-poor"
+    },
+    {
+      "id": "very_poor",
+      "label": "Very Poor",
+      "aqiMin": 301,
+      "aqiMax": 400,
+      "severity": "very_poor",
+      "healthGuidance": "Respiratory illness on prolonged exposure; pronounced effect on people with lung or heart disease.",
+      "colorToken": "aqi-very-poor"
+    },
+    {
+      "id": "severe",
+      "label": "Severe",
+      "aqiMin": 401,
+      "aqiMax": 500,
+      "severity": "severe",
+      "healthGuidance": "Affects healthy people and seriously impacts those with existing respiratory or cardiovascular conditions.",
+      "colorToken": "aqi-severe"
+    }
+  ],
+  "breakpoints": {
+    "pm2_5": {
+      "unit": "ug/m3",
+      "averagingPeriod": "24h",
+      "bands": [
+        { "cLow": 0, "cHigh": 30, "iLow": 0, "iHigh": 50 },
+        { "cLow": 31, "cHigh": 60, "iLow": 51, "iHigh": 100 },
+        { "cLow": 61, "cHigh": 90, "iLow": 101, "iHigh": 200 },
+        { "cLow": 91, "cHigh": 120, "iLow": 201, "iHigh": 300 },
+        { "cLow": 121, "cHigh": 250, "iLow": 301, "iHigh": 400 },
+        { "cLow": 251, "cHigh": null, "iLow": 401, "iHigh": 500, "notes": "Open-ended (>250 ug/m3) in CPCB table" }
+      ]
+    },
+    "pm10": {
+      "unit": "ug/m3",
+      "averagingPeriod": "24h",
+      "bands": [
+        { "cLow": 0, "cHigh": 50, "iLow": 0, "iHigh": 50 },
+        { "cLow": 51, "cHigh": 100, "iLow": 51, "iHigh": 100 },
+        { "cLow": 101, "cHigh": 250, "iLow": 101, "iHigh": 200 },
+        { "cLow": 251, "cHigh": 350, "iLow": 201, "iHigh": 300 },
+        { "cLow": 351, "cHigh": 430, "iLow": 301, "iHigh": 400 },
+        { "cLow": 431, "cHigh": null, "iLow": 401, "iHigh": 500, "notes": "Open-ended (>430 ug/m3) in CPCB table" }
+      ]
+    },
+    "no2": {
+      "unit": "ug/m3",
+      "averagingPeriod": "24h",
+      "bands": [
+        { "cLow": 0, "cHigh": 40, "iLow": 0, "iHigh": 50 },
+        { "cLow": 41, "cHigh": 80, "iLow": 51, "iHigh": 100 },
+        { "cLow": 81, "cHigh": 180, "iLow": 101, "iHigh": 200 },
+        { "cLow": 181, "cHigh": 280, "iLow": 201, "iHigh": 300 },
+        { "cLow": 281, "cHigh": 400, "iLow": 301, "iHigh": 400 },
+        { "cLow": 401, "cHigh": null, "iLow": 401, "iHigh": 500, "notes": "Open-ended (>400 ug/m3) in CPCB table" }
+      ]
+    },
+    "o3": {
+      "unit": "ug/m3",
+      "averagingPeriod": "8h",
+      "notes": "CPCB defines >208 ug/m3 bands using 1-hour O3",
+      "bands": [
+        { "cLow": 0, "cHigh": 50, "iLow": 0, "iHigh": 50 },
+        { "cLow": 51, "cHigh": 100, "iLow": 51, "iHigh": 100 },
+        { "cLow": 101, "cHigh": 168, "iLow": 101, "iHigh": 200 },
+        { "cLow": 169, "cHigh": 208, "iLow": 201, "iHigh": 300 },
+        { "cLow": 209, "cHigh": 748, "iLow": 301, "iHigh": 400, "notes": "CPCB 1-hour O3 band" },
+        { "cLow": 749, "cHigh": null, "iLow": 401, "iHigh": 500, "notes": "Open-ended (>748 ug/m3, 1-hour) in CPCB table" }
+      ]
+    },
+    "so2": {
+      "unit": "ug/m3",
+      "averagingPeriod": "24h",
+      "bands": [
+        { "cLow": 0, "cHigh": 40, "iLow": 0, "iHigh": 50 },
+        { "cLow": 41, "cHigh": 80, "iLow": 51, "iHigh": 100 },
+        { "cLow": 81, "cHigh": 380, "iLow": 101, "iHigh": 200 },
+        { "cLow": 381, "cHigh": 800, "iLow": 201, "iHigh": 300 },
+        { "cLow": 801, "cHigh": 1600, "iLow": 301, "iHigh": 400 },
+        { "cLow": 1601, "cHigh": null, "iLow": 401, "iHigh": 500, "notes": "Open-ended (>1600 ug/m3) in CPCB table" }
+      ]
+    },
+    "co": {
+      "unit": "mg/m3",
+      "averagingPeriod": "8h",
+      "bands": [
+        { "cLow": 0, "cHigh": 1.0, "iLow": 0, "iHigh": 50 },
+        { "cLow": 1.1, "cHigh": 2.0, "iLow": 51, "iHigh": 100 },
+        { "cLow": 2.1, "cHigh": 10, "iLow": 101, "iHigh": 200 },
+        { "cLow": 10.1, "cHigh": 17, "iLow": 201, "iHigh": 300 },
+        { "cLow": 17.1, "cHigh": 34, "iLow": 301, "iHigh": 400 },
+        { "cLow": 34.1, "cHigh": null, "iLow": 401, "iHigh": 500, "notes": "Open-ended (>34 mg/m3) in CPCB table" }
+      ]
+    }
+  },
+  "thresholds": [
+    {
+      "pollutant": "pm2_5",
+      "averagingPeriod": "annual",
+      "unit": "ug/m3",
+      "limit": 40,
+      "notes": "CPCB NAAQS 2009 (Industrial, Residential, Rural and Other Areas)"
+    },
+    {
+      "pollutant": "pm2_5",
+      "averagingPeriod": "24h",
+      "unit": "ug/m3",
+      "limit": 60,
+      "notes": "CPCB NAAQS 2009 (98% compliance/year)"
+    },
+    {
+      "pollutant": "pm10",
+      "averagingPeriod": "annual",
+      "unit": "ug/m3",
+      "limit": 60,
+      "notes": "CPCB NAAQS 2009 (Industrial, Residential, Rural and Other Areas)"
+    },
+    {
+      "pollutant": "pm10",
+      "averagingPeriod": "24h",
+      "unit": "ug/m3",
+      "limit": 100,
+      "notes": "CPCB NAAQS 2009 (98% compliance/year)"
+    },
+    {
+      "pollutant": "no2",
+      "averagingPeriod": "annual",
+      "unit": "ug/m3",
+      "limit": 40,
+      "notes": "CPCB NAAQS 2009 (Industrial, Residential, Rural and Other Areas; Ecologically Sensitive Area: 30 ug/m3)"
+    },
+    {
+      "pollutant": "no2",
+      "averagingPeriod": "24h",
+      "unit": "ug/m3",
+      "limit": 80,
+      "notes": "CPCB NAAQS 2009 (98% compliance/year)"
+    },
+    {
+      "pollutant": "so2",
+      "averagingPeriod": "annual",
+      "unit": "ug/m3",
+      "limit": 50,
+      "notes": "CPCB NAAQS 2009 (Industrial, Residential, Rural and Other Areas; Ecologically Sensitive Area: 20 ug/m3)"
+    },
+    {
+      "pollutant": "so2",
+      "averagingPeriod": "24h",
+      "unit": "ug/m3",
+      "limit": 80,
+      "notes": "CPCB NAAQS 2009 (98% compliance/year)"
+    },
+    {
+      "pollutant": "o3",
+      "averagingPeriod": "8h",
+      "unit": "ug/m3",
+      "limit": 100,
+      "notes": "CPCB NAAQS 2009 (98% compliance/year)"
+    },
+    {
+      "pollutant": "o3",
+      "averagingPeriod": "1h",
+      "unit": "ug/m3",
+      "limit": 180,
+      "notes": "CPCB NAAQS 2009 (98% compliance/year)"
+    },
+    {
+      "pollutant": "co",
+      "averagingPeriod": "8h",
+      "unit": "mg/m3",
+      "limit": 2.0,
+      "notes": "CPCB NAAQS 2009 (98% compliance/year)"
+    },
+    {
+      "pollutant": "co",
+      "averagingPeriod": "1h",
+      "unit": "mg/m3",
+      "limit": 4.0,
+      "notes": "CPCB NAAQS 2009 (98% compliance/year)"
+    }
+  ]
 }

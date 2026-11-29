@@ -5,11 +5,121 @@
   "shortName": "EU AQI",
   "region": "European Union",
   "authority": "European Environment Agency (EEA)",
-  "source_url": null,
-  "version": null,
-  "retrievedAt": null,
+  "source_url": "https://airindex.eea.europa.eu/AQI/index.html",
+  "version": "EEA European Air Quality Index (WHO-2021-aligned update)",
+  "retrievedAt": "2026-11-29",
   "verificationStatus": "verify before release",
-  "notes": "Empty template. Populate EAQI band thresholds only from official EEA documentation.",
-  "categories": [],
-  "pollutantBands": {}
+  "notes": "Discrete 6-level index published by the European Environment Agency (EEA). Covers PM2.5, PM10, NO2, O3, and SO2 in ug/m3; CO is not part of the European Air Quality Index.",
+  "categories": [
+    {
+      "index": 1,
+      "id": "good",
+      "label": "Good",
+      "severity": "good",
+      "healthGuidance": "Air quality is considered satisfactory, and air pollution poses little or no risk.",
+      "colorToken": "aqi-good"
+    },
+    {
+      "index": 2,
+      "id": "fair",
+      "label": "Fair",
+      "severity": "satisfactory",
+      "healthGuidance": "Acceptable air quality; unusually sensitive individuals may experience minor symptoms.",
+      "colorToken": "aqi-satisfactory"
+    },
+    {
+      "index": 3,
+      "id": "moderate",
+      "label": "Moderate",
+      "severity": "moderate",
+      "healthGuidance": "Sensitive groups may experience health symptoms; consider reducing heavy outdoor exertion.",
+      "colorToken": "aqi-moderate"
+    },
+    {
+      "index": 4,
+      "id": "poor",
+      "label": "Poor",
+      "severity": "poor",
+      "healthGuidance": "Sensitive groups should avoid prolonged outdoor exertion; general public may notice irritation.",
+      "colorToken": "aqi-poor"
+    },
+    {
+      "index": 5,
+      "id": "very_poor",
+      "label": "Very poor",
+      "severity": "very_poor",
+      "healthGuidance": "Significant health risks for the entire population; reduce physical activities outdoors.",
+      "colorToken": "aqi-very-poor"
+    },
+    {
+      "index": 6,
+      "id": "extremely_poor",
+      "label": "Extremely poor",
+      "severity": "severe",
+      "healthGuidance": "Serious, widespread health risk for everyone; avoid outdoor physical exertion.",
+      "colorToken": "aqi-severe"
+    }
+  ],
+  "pollutantBands": {
+    "pm2_5": {
+      "unit": "ug/m3",
+      "averagingPeriod": "1h",
+      "bands": [
+        { "index": 1, "cLow": 0, "cHigh": 5 },
+        { "index": 2, "cLow": 5, "cHigh": 15 },
+        { "index": 3, "cLow": 15, "cHigh": 50 },
+        { "index": 4, "cLow": 50, "cHigh": 90 },
+        { "index": 5, "cLow": 90, "cHigh": 140 },
+        { "index": 6, "cLow": 140, "cHigh": null }
+      ]
+    },
+    "pm10": {
+      "unit": "ug/m3",
+      "averagingPeriod": "1h",
+      "bands": [
+        { "index": 1, "cLow": 0, "cHigh": 15 },
+        { "index": 2, "cLow": 15, "cHigh": 45 },
+        { "index": 3, "cLow": 45, "cHigh": 120 },
+        { "index": 4, "cLow": 120, "cHigh": 195 },
+        { "index": 5, "cLow": 195, "cHigh": 270 },
+        { "index": 6, "cLow": 270, "cHigh": null }
+      ]
+    },
+    "no2": {
+      "unit": "ug/m3",
+      "averagingPeriod": "1h",
+      "bands": [
+        { "index": 1, "cLow": 0, "cHigh": 10 },
+        { "index": 2, "cLow": 10, "cHigh": 25 },
+        { "index": 3, "cLow": 25, "cHigh": 60 },
+        { "index": 4, "cLow": 60, "cHigh": 100 },
+        { "index": 5, "cLow": 100, "cHigh": 150 },
+        { "index": 6, "cLow": 150, "cHigh": null }
+      ]
+    },
+    "o3": {
+      "unit": "ug/m3",
+      "averagingPeriod": "1h",
+      "bands": [
+        { "index": 1, "cLow": 0, "cHigh": 60 },
+        { "index": 2, "cLow": 60, "cHigh": 100 },
+        { "index": 3, "cLow": 100, "cHigh": 120 },
+        { "index": 4, "cLow": 120, "cHigh": 160 },
+        { "index": 5, "cLow": 160, "cHigh": 180 },
+        { "index": 6, "cLow": 180, "cHigh": null }
+      ]
+    },
+    "so2": {
+      "unit": "ug/m3",
+      "averagingPeriod": "1h",
+      "bands": [
+        { "index": 1, "cLow": 0, "cHigh": 20 },
+        { "index": 2, "cLow": 20, "cHigh": 40 },
+        { "index": 3, "cLow": 40, "cHigh": 125 },
+        { "index": 4, "cLow": 125, "cHigh": 190 },
+        { "index": 5, "cLow": 190, "cHigh": 275 },
+        { "index": 6, "cLow": 275, "cHigh": null }
+      ]
+    }
+  }
 }

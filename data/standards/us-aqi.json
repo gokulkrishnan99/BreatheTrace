@@ -5,11 +5,140 @@
   "shortName": "US AQI",
   "region": "United States",
   "authority": "U.S. Environmental Protection Agency",
-  "source_url": null,
-  "version": null,
-  "retrievedAt": null,
+  "source_url": "https://document.airnow.gov/technical-assistance-document-for-the-reporting-of-daily-air-quailty.pdf",
+  "version": "EPA-454/B-24-002 (May 2024)",
+  "retrievedAt": "2026-11-29",
   "verificationStatus": "verify before release",
-  "notes": "Empty template. Populate AQI breakpoints only from the official U.S. EPA Technical Assistance Document.",
-  "categories": [],
-  "breakpoints": {}
+  "notes": "Breakpoints from US EPA Technical Assistance Document for the Reporting of Daily Air Quality (EPA-454/B-24-002, May 2024), including revised 2024 PM2.5 breakpoints. 8-hour O3 does not define AQI >= 301 (1-hour O3 applies); 1-hour SO2 does not define AQI >= 200 (24-hour SO2 applies for 201-500).",
+  "categories": [
+    {
+      "id": "good",
+      "label": "Good",
+      "aqiMin": 0,
+      "aqiMax": 50,
+      "severity": "good",
+      "healthGuidance": "Air quality is satisfactory, and air pollution poses little or no risk.",
+      "colorToken": "aqi-good"
+    },
+    {
+      "id": "moderate",
+      "label": "Moderate",
+      "aqiMin": 51,
+      "aqiMax": 100,
+      "severity": "satisfactory",
+      "healthGuidance": "Air quality is acceptable; unusually sensitive individuals should consider limiting prolonged outdoor exertion.",
+      "colorToken": "aqi-satisfactory"
+    },
+    {
+      "id": "usg",
+      "label": "Unhealthy for Sensitive Groups",
+      "aqiMin": 101,
+      "aqiMax": 150,
+      "severity": "moderate",
+      "healthGuidance": "Members of sensitive groups may experience health effects; the general public is less likely to be affected.",
+      "colorToken": "aqi-moderate"
+    },
+    {
+      "id": "unhealthy",
+      "label": "Unhealthy",
+      "aqiMin": 151,
+      "aqiMax": 200,
+      "severity": "poor",
+      "healthGuidance": "Some members of the general public may experience health effects; sensitive groups may experience more serious health effects.",
+      "colorToken": "aqi-poor"
+    },
+    {
+      "id": "very_unhealthy",
+      "label": "Very Unhealthy",
+      "aqiMin": 201,
+      "aqiMax": 300,
+      "severity": "very_poor",
+      "healthGuidance": "Health alert: the risk of health effects is increased for everyone.",
+      "colorToken": "aqi-very-poor"
+    },
+    {
+      "id": "hazardous",
+      "label": "Hazardous",
+      "aqiMin": 301,
+      "aqiMax": 500,
+      "severity": "severe",
+      "healthGuidance": "Health warning of emergency conditions: everyone is more likely to be affected.",
+      "colorToken": "aqi-severe"
+    }
+  ],
+  "breakpoints": {
+    "pm2_5": {
+      "unit": "ug/m3",
+      "averagingPeriod": "24h",
+      "bands": [
+        { "cLow": 0.0, "cHigh": 9.0, "iLow": 0, "iHigh": 50 },
+        { "cLow": 9.1, "cHigh": 35.4, "iLow": 51, "iHigh": 100 },
+        { "cLow": 35.5, "cHigh": 55.4, "iLow": 101, "iHigh": 150 },
+        { "cLow": 55.5, "cHigh": 125.4, "iLow": 151, "iHigh": 200 },
+        { "cLow": 125.5, "cHigh": 225.4, "iLow": 201, "iHigh": 300 },
+        { "cLow": 225.5, "cHigh": 325.4, "iLow": 301, "iHigh": 500 }
+      ]
+    },
+    "pm10": {
+      "unit": "ug/m3",
+      "averagingPeriod": "24h",
+      "bands": [
+        { "cLow": 0, "cHigh": 54, "iLow": 0, "iHigh": 50 },
+        { "cLow": 55, "cHigh": 154, "iLow": 51, "iHigh": 100 },
+        { "cLow": 155, "cHigh": 254, "iLow": 101, "iHigh": 150 },
+        { "cLow": 255, "cHigh": 354, "iLow": 151, "iHigh": 200 },
+        { "cLow": 355, "cHigh": 424, "iLow": 201, "iHigh": 300 },
+        { "cLow": 425, "cHigh": 604, "iLow": 301, "iHigh": 500 }
+      ]
+    },
+    "o3": {
+      "unit": "ppm",
+      "averagingPeriod": "8h",
+      "notes": "8-hour O3 defines AQI 0-300; AQI >= 301 requires 1-hour O3",
+      "bands": [
+        { "cLow": 0.0, "cHigh": 0.054, "iLow": 0, "iHigh": 50 },
+        { "cLow": 0.055, "cHigh": 0.07, "iLow": 51, "iHigh": 100 },
+        { "cLow": 0.071, "cHigh": 0.085, "iLow": 101, "iHigh": 150 },
+        { "cLow": 0.086, "cHigh": 0.105, "iLow": 151, "iHigh": 200 },
+        { "cLow": 0.106, "cHigh": 0.2, "iLow": 201, "iHigh": 300 }
+      ]
+    },
+    "co": {
+      "unit": "ppm",
+      "averagingPeriod": "8h",
+      "bands": [
+        { "cLow": 0.0, "cHigh": 4.4, "iLow": 0, "iHigh": 50 },
+        { "cLow": 4.5, "cHigh": 9.4, "iLow": 51, "iHigh": 100 },
+        { "cLow": 9.5, "cHigh": 12.4, "iLow": 101, "iHigh": 150 },
+        { "cLow": 12.5, "cHigh": 15.4, "iLow": 151, "iHigh": 200 },
+        { "cLow": 15.5, "cHigh": 30.4, "iLow": 201, "iHigh": 300 },
+        { "cLow": 30.5, "cHigh": 50.4, "iLow": 301, "iHigh": 500 }
+      ]
+    },
+    "so2": {
+      "unit": "ppb",
+      "averagingPeriod": "1h",
+      "notes": "1-hour SO2 defines AQI 0-200; bands >= 201 correspond to 24-hour SO2 per EPA-454/B-24-002",
+      "bands": [
+        { "cLow": 0, "cHigh": 35, "iLow": 0, "iHigh": 50 },
+        { "cLow": 36, "cHigh": 75, "iLow": 51, "iHigh": 100 },
+        { "cLow": 76, "cHigh": 185, "iLow": 101, "iHigh": 150 },
+        { "cLow": 186, "cHigh": 304, "iLow": 151, "iHigh": 200 },
+        { "cLow": 305, "cHigh": 604, "iLow": 201, "iHigh": 300, "notes": "24-hour SO2 band in EPA-454/B-24-002" },
+        { "cLow": 605, "cHigh": 1004, "iLow": 301, "iHigh": 500, "notes": "24-hour SO2 band in EPA-454/B-24-002" }
+      ]
+    },
+    "no2": {
+      "unit": "ppb",
+      "averagingPeriod": "1h",
+      "bands": [
+        { "cLow": 0, "cHigh": 53, "iLow": 0, "iHigh": 50 },
+        { "cLow": 54, "cHigh": 100, "iLow": 51, "iHigh": 100 },
+        { "cLow": 101, "cHigh": 360, "iLow": 101, "iHigh": 150 },
+        { "cLow": 361, "cHigh": 649, "iLow": 151, "iHigh": 200 },
+        { "cLow": 650, "cHigh": 1249, "iLow": 201, "iHigh": 300 },
+        { "cLow": 1250, "cHigh": 2049, "iLow": 301, "iHigh": 500 }
+      ]
+    }
+  }
 }

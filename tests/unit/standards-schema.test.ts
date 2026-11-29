@@ -14,9 +14,9 @@ const STANDARD_FILES: ReadonlyArray<{ id: StandardId; file: string; kind: string
   { id: "eu-aqi", file: "eu-aqi.json", kind: "aqi-band" },
 ];
 
-describe("lib/standards/schema and template files", () => {
+describe("lib/standards/schema and official standards JSON files", () => {
   it.each(STANDARD_FILES)(
-    "validates $file as an empty unverified template",
+    "validates $file against AirQualityStandardSchema with provenance metadata",
     ({ id, file, kind }) => {
       const fullPath = resolve(process.cwd(), "data/standards", file);
       const raw: unknown = JSON.parse(readFileSync(fullPath, "utf8"));
@@ -25,18 +25,19 @@ describe("lib/standards/schema and template files", () => {
       expect(parsed.id).toBe(id);
       expect(parsed.kind).toBe(kind);
       expect(parsed.verificationStatus).toBe("verify before release");
-      expect(parsed.source_url).toBeNull();
-      expect(parsed.version).toBeNull();
-      expect(parsed.retrievedAt).toBeNull();
+      expect(parsed.source_url).toMatch(/^https:\/\//);
+      expect(parsed.version).toBeTruthy();
+      expect(parsed.retrievedAt).toBe("2026-11-29");
 
       if (parsed.kind === "guideline") {
-        expect(parsed.thresholds).toHaveLength(0);
+        expect(parsed.thresholds.length).toBeGreaterThan(0);
       } else if (parsed.kind === "aqi-linear") {
-        expect(parsed.categories).toHaveLength(0);
-        expect(Object.keys(parsed.breakpoints)).toHaveLength(0);
+        expect(parsed.categories).toHaveLength(6);
+        expect(Object.keys(parsed.breakpoints).length).toBe(6);
       } else {
-        expect(parsed.categories).toHaveLength(0);
-        expect(Object.keys(parsed.pollutantBands)).toHaveLength(0);
+        expect(parsed.categories).toHaveLength(6);
+        expect(Object.keys(parsed.pollutantBands).length).toBe(5);
+        expect(parsed.pollutantBands.co).toBeUndefined();
       }
     }
   );
@@ -60,39 +61,28 @@ describe("lib/standards/schema and template files", () => {
     expect(result.success).toBe(false);
   });
 
-  it("accepts a populated linear AQI standard when properly structured", () => {
-    const validLinear = {
-      id: "in-naqi",
-      kind: "aqi-linear",
-      name: "India NAQI",
-      shortName: "NAQI",
-      region: "India",
-      authority: "CPCB",
-      source_url: "https://cpcb.nic.in/",
-      version: "2014",
+  it("rejects negative concentration limits", () => {
+    const invalidLimit = {
+      id: "who-2021",
+      kind: "guideline",
+      name: "WHO",
+      shortName: "WHO",
+      region: "Global",
+      authority: "WHO",
+      source_url: "https://www.who.int/",
+      version: "2021",
       retrievedAt: "2026-11-29",
       verificationStatus: "verify before release",
-      categories: [
+      thresholds: [
         {
-          id: "good",
-          label: "Good",
-          aqiMin: 0,
-          aqiMax: 50,
-          severity: "good",
-          healthGuidance: "Minimal impact.",
-          colorToken: "aqi-good",
+          pollutant: "pm2_5",
+          averagingPeriod: "24h",
+          unit: "ug/m3",
+          limit: -1,
         },
       ],
-      breakpoints: {
-        pm2_5: {
-          unit: "ug/m3",
-          averagingPeriod: "24h",
-          bands: [{ cLow: 0, cHigh: 30, iLow: 0, iHigh: 50 }],
-        },
-      },
     };
 
-    const parsed = parseAirQualityStandard(validLinear);
-    expect(parsed.kind).toBe("aqi-linear");
+    expect(AirQualityStandardSchema.safeParse(invalidLimit).success).toBe(false);
   });
 });

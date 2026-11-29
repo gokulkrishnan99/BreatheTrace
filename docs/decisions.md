@@ -37,3 +37,18 @@ This log records key engineering decisions and assumptions made during Attempt 1
 
 8. **Security Headers & CSP Note**
    - `next.config.ts` sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` (allowing `geolocation=(self)` for optional user location), HSTS, and a baseline CSP (`'unsafe-inline'` retained only for Next.js inline runtime hydration scripts/styles; tighten with nonces in Attempt 3 hardening if required).
+
+## 2026-11-29 — Step 2b Decisions
+
+1. **Official Primary Sources & Verification Gate**
+   - `chrome_devtools` MCP could not connect because Chrome remote debugging (`DevToolsActivePort`) was not enabled in the user environment; all four standards files were drafted from official primary documentation retrieved via web search (`who.int`, `cpcb.nic.in`, `document.airnow.gov` / `epa.gov`, `airindex.eea.europa.eu`).
+   - All four files retain `"verificationStatus": "verify before release"` until the user signs off on the verification table prior to final deployment.
+
+2. **Standard Reference Gas Conversion Conditions**
+   - `lib/standards/units.ts` converts gaseous pollutants (`CO`, `NO2`, `O3`, `SO2`) between mass (`ug/m3`, `mg/m3`) and volume (`ppb`, `ppm`) concentrations at standard ambient temperature and pressure (`25 °C / 298.15 K`, `1 atm`, molar volume `24.45 L/mol`).
+   - Particulate pollutants (`pm2_5`, `pm10`) throw an explicit error if volume-unit conversion is requested.
+
+3. **Open-Ended Top Bands & Scale Edge Cases**
+   - India CPCB NAQI Severe bands (`>250`, `>430`, `>400`, `>748`, `>1600`, `>34`) are open-ended in the official table and are stored as `cHigh: null`. `lib/standards/aqi.ts` extrapolates linearly using the preceding band's slope and clamps within `[401, 500]`.
+   - Discrete decimal rounding gaps between adjacent breakpoints (e.g., US EPA PM2.5 `9.0` to `9.1`) map deterministically to the nearest boundary (`iHigh` or `nextBand.iLow`).
+   - Static JSON imports in `lib/standards/loader.ts` ensure Next.js/Vercel serverless functions bundle `data/standards/*.json` reliably without runtime filesystem path issues, while still validating every payload with Zod on startup.

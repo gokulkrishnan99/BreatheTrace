@@ -115,6 +115,7 @@ export const LinearBreakpointBandSchema = z.object({
   cHigh: z.number().nonnegative().nullable(),
   iLow: z.number().nonnegative().nullable(),
   iHigh: z.number().nonnegative().nullable(),
+  notes: z.string().optional(),
 });
 export type LinearBreakpointBand = z.infer<typeof LinearBreakpointBandSchema>;
 
@@ -125,6 +126,7 @@ export const LinearPollutantBreakpointsSchema = z.object({
   unit: UnitSchema,
   averagingPeriod: AveragingPeriodSchema,
   bands: z.array(LinearBreakpointBandSchema),
+  notes: z.string().optional(),
 });
 export type LinearPollutantBreakpoints = z.infer<typeof LinearPollutantBreakpointsSchema>;
 
@@ -185,6 +187,7 @@ export const BandPollutantSchema = z.object({
   unit: UnitSchema,
   averagingPeriod: AveragingPeriodSchema,
   bands: z.array(BandConcentrationRangeSchema),
+  notes: z.string().optional(),
 });
 export type BandPollutant = z.infer<typeof BandPollutantSchema>;
 
