@@ -118,6 +118,13 @@ This log records key engineering decisions and assumptions made during Attempt 1
    - `POST /api/chat` enforces 20 requests/hour per hashed client IP (`ChatRateLimiter`, using Upstash Redis REST when configured and bounded in-memory storage otherwise).
    - User prompts are screened for emergency symptoms, medical dosing requests, prompt-injection strings, and accusatory/defamatory bait, injecting deterministic non-overridable safety prefixes.
 
+## 2026-11-29 — Post-Attempt 1 Upgrade Step 1 Decisions
+
+1. **Zero-Trust Browser Web Crypto Verification (`lib/integrity/web-crypto.ts`)**
+   - `lib/integrity/web-crypto.ts` shares `toCanonicalJson` (`lib/integrity/canonical-json.ts`) with zero Node built-ins so client components on `/v/{id}` compute SHA-256 directly via `crypto.subtle.digest("SHA-256", ...)` over `canonical({ algoVersion, snapshot })`.
+   - The **"Download Frozen Snapshot"** button exports the exact UTF-8 canonical `{ algoVersion, snapshot }` JSON bytes (`breathetrace-snapshot-{id}.json`), enabling independent offline verification via `sha256sum` with byte-for-byte parity against the server digest.
+
+
 
 
 

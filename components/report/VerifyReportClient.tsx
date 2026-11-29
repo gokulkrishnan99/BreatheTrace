@@ -1,9 +1,22 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, FileDown, RefreshCw, ShieldAlert } from "lucide-react";
-import { useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Download,
+  FileDown,
+  RefreshCw,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  buildFrozenSnapshotDownload,
+  verifySnapshotInBrowser,
+  type BrowserVerificationResult,
+} from "@/lib/integrity/web-crypto";
 import type { IntegrityVerificationResult } from "@/lib/integrity/verify";
 import type { StoredEvidenceReport } from "@/lib/evidence/types";
 
@@ -25,6 +38,49 @@ export function VerifyReportClient({
   const [verification, setVerification] = useState(initialVerification);
   const [recomputing, setRecomputing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [browserVerify, setBrowserVerify] = useState<BrowserVerificationResult | null>(null);
+  const [browserVerifyError, setBrowserVerifyError] = useState<string | null>(null);
+  const [browserVerifying, setBrowserVerifying] = useState(false);
+
+  const runBrowserVerify = useCallback(async () => {
+    setBrowserVerifying(true);
+    setBrowserVerifyError(null);
+    try {
+      const result = await verifySnapshotInBrowser({
+        snapshot: report.snapshot,
+        algoVersion: report.algoVersion,
+        expectedSha256: report.sha256,
+      });
+      setBrowserVerify(result);
+    } catch (err) {
+      setBrowserVerifyError(
+        err instanceof Error ? err.message : "Browser Web Crypto verification failed."
+      );
+    } finally {
+      setBrowserVerifying(false);
+    }
+  }, [report.algoVersion, report.sha256, report.snapshot]);
+
+  useEffect(() => {
+    void runBrowserVerify();
+  }, [runBrowserVerify]);
+
+  const handleDownloadSnapshot = () => {
+    const file = buildFrozenSnapshotDownload({
+      id: report.id,
+      algoVersion: report.algoVersion,
+      snapshot: report.snapshot,
+    });
+    const blob = new Blob([file.content], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = file.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
 
   const handleRecompute = async () => {
     setRecomputing(true);
@@ -86,6 +142,19 @@ export function VerifyReportClient({
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
                 {recomputing ? "Recomputing..." : "Recompute & Verify"}
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void runBrowserVerify()}
+                disabled={browserVerifying}
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                {browserVerifying ? "Hashing..." : "Verify in Browser"}
+              </Button>
+              <Button type="button" variant="outline" onClick={handleDownloadSnapshot}>
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Download Frozen Snapshot
+              </Button>
               {stats.status === "ready" && (
                 <a
                   href={`/api/report/${encodeURIComponent(report.id)}/pdf`}
@@ -144,6 +213,36 @@ export function VerifyReportClient({
           </div>
 
           {error && <p className="text-xs text-destructive">{error}</p>}
+
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-md border border-border bg-muted/30 p-3 text-xs space-y-1"
+          >
+            <p className="flex items-center gap-1.5 font-semibold text-foreground">
+              {browserVerify?.matchesStored ? (
+                <ShieldCheck className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              )}
+              Zero-Trust Browser Verification (Web Crypto SHA-256)
+            </p>
+            {browserVerify && (
+              <>
+                <p className="font-mono break-all text-muted-foreground">
+                  Browser SHA-256: {browserVerify.browserSha256}
+                </p>
+                <p className="text-muted-foreground">
+                  Matches Stored Digest:{" "}
+                  <strong className="text-foreground">{String(browserVerify.matchesStored)}</strong>{" "}
+                  · Canonical Payload: {browserVerify.canonicalByteLength} UTF-8 bytes · Verified
+                  locally in your browser (offline check:{" "}
+                  <code>sha256sum breathetrace-snapshot-{report.id}.json</code>).
+                </p>
+              </>
+            )}
+            {browserVerifyError && <p className="text-destructive">{browserVerifyError}</p>}
+          </div>
 
           <div className="rounded-md border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
             <strong className="text-foreground">Model Estimate &amp; Confidence Notice:</strong>{" "}
