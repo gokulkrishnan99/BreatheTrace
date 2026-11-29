@@ -1,0 +1,16 @@
+{
+  "id": "in-naqi",
+  "kind": "aqi-linear",
+  "name": "India National Air Quality Index (NAQI) & NAAQS",
+  "shortName": "India NAQI",
+  "region": "India",
+  "authority": "Central Pollution Control Board (CPCB)",
+  "source_url": null,
+  "version": null,
+  "retrievedAt": null,
+  "verificationStatus": "verify before release",
+  "notes": "Empty template. Populate NAQI breakpoints and NAAQS thresholds only from official CPCB documentation.",
+  "categories": [],
+  "breakpoints": {},
+  "thresholds": []
+}

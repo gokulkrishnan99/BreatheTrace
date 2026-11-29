@@ -1,0 +1,15 @@
+{
+  "id": "us-aqi",
+  "kind": "aqi-linear",
+  "name": "US EPA Air Quality Index (AQI)",
+  "shortName": "US AQI",
+  "region": "United States",
+  "authority": "U.S. Environmental Protection Agency",
+  "source_url": null,
+  "version": null,
+  "retrievedAt": null,
+  "verificationStatus": "verify before release",
+  "notes": "Empty template. Populate AQI breakpoints only from the official U.S. EPA Technical Assistance Document.",
+  "categories": [],
+  "breakpoints": {}
+}

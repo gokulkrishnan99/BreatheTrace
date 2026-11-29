@@ -1,0 +1,15 @@
+{
+  "id": "eu-aqi",
+  "kind": "aqi-band",
+  "name": "European Air Quality Index (EAQI)",
+  "shortName": "EU AQI",
+  "region": "European Union",
+  "authority": "European Environment Agency (EEA)",
+  "source_url": null,
+  "version": null,
+  "retrievedAt": null,
+  "verificationStatus": "verify before release",
+  "notes": "Empty template. Populate EAQI band thresholds only from official EEA documentation.",
+  "categories": [],
+  "pollutantBands": {}
+}
