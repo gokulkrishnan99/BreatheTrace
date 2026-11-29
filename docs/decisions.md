@@ -72,3 +72,15 @@ This log records key engineering decisions and assumptions made during Attempt 1
    - For current air and 48h forecast, failure falls back from `live -> stale cache (labelled stale) -> labelled demo fallback ("Illustrative demo data, not real measurements")`.
    - For live historical queries (`/api/history-stats`), if both Open-Meteo and cached snapshots fail, the API returns HTTP `503` instead of silently substituting synthetic data.
 
+## 2026-11-29 — Step 2d Decisions
+
+1. **Colour-Blind-Safe & Non-Colour-Only Accessibility**
+   - Status badges and confidence chips always pair semantic icons and explicit text labels (`Good`..`Severe`, `Confidence: Medium/Low`) so status is never conveyed by colour alone.
+   - The 48-hour forecast chart (`components/air/ForecastChart.tsx`) uses Okabe-Ito colour-blind-safe strokes (`#0072B2`, `#56B4E9`, `#D55E00`) with an accessible "Show data table" toggle exposing every hourly point, uncertainty range, source, freshness, and confidence.
+   - Reduced motion (`prefers-reduced-motion: reduce`) disables animations and transitions globally in `app/globals.css`.
+
+2. **Local-Only Health Profile Privacy**
+   - `lib/health-profile.ts` and `HealthProfileDrawer` persist user age band, respiratory/cardiovascular sensitivity, and activity level exclusively in `localStorage` (`breathetrace.health_profile.v1`), never transmitting it to API routes.
+   - Personal guidance follows strict safety rules: calm non-alarmist tone, non-medical disclaimer, fitted N95/FFP2 respirator guidance for elevated PM2.5, and explicit caution against false reassurance whenever `confidence === "Low"`.
+
+

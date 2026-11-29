@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Header } from "@/components/layout/Header";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import "./globals.css";
 
@@ -15,7 +16,7 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen bg-background font-sans text-foreground">
         <a
           href="#main-content"
@@ -25,17 +26,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         </a>
         <QueryProvider>
           <div className="mx-auto flex min-h-screen max-w-5xl flex-col px-4 py-6 sm:px-6">
-            <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-              <div>
-                <span className="text-xl font-bold tracking-tight">BreatheTrace</span>
-                <p className="text-xs text-muted-foreground">
-                  Civic Air Evidence Engine · Public, No Login
-                </p>
-              </div>
-              <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
-                Attempt 1 Scaffold
-              </span>
-            </header>
+            <Header />
             <main id="main-content" className="flex-1">
               {children}
             </main>
