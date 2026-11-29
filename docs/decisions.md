@@ -132,6 +132,12 @@ This log records key engineering decisions and assumptions made during Attempt 1
    - Enforces an independent **70% per-slice completeness gate** across the exact expected slice hours in `[startDate..endDate]` for the stored timezone, refusing slice claims if slice completeness is `< 70%` even when 24-hour overall completeness passes.
    - When `all_hours` is selected (or omitted), `focusWindow` and `focusWindowSummary` are omitted from canonical payloads so existing Attempt 1 snapshot hashes (`sample-demo-report`) remain unchanged.
 
+## 2026-11-29 — Deployment Preparation Decisions
+
+1. **`scripts/smoke-live.mjs` (`npm run smoke:live -- <url>`)**: runs every live Gate 4 check (static pages, health, sample verify/OG PNG/3-page PDF, a fresh `POST /api/report` with its page, verify and PDF, one chat message reporting LLM vs template mode), prints a pass/fail table, and exits non-zero on any failure. It never reads or prints secrets.
+2. **`scripts/init-db.mjs` (`npm run db:init`)**: reads `DATABASE_URL` from the environment, creates `evidence_reports`, and confirms it via `to_regclass`. The DDL now lives once in `lib/storage/evidence-reports-ddl.mjs` and is imported by both `NeonPostgresReportRepository.ensureTable` and the script (behaviour of the table is unchanged). The connection string is never printed.
+3. **Readiness audit (no code change needed)**: no production code reads/writes the filesystem (only the dev-only `scripts/generate-sample-report.ts` does; the sample report and standards are static JSON imports); all external calls (Open-Meteo, Gemini, Anthropic) are server-side so the CSP `connect-src 'self'` is correct; `NEXT_PUBLIC_APP_URL` falls back to the request origin in the PDF route; `/api/health` exposes only `configured`/`not_configured` states.
+
 ## 2026-11-29 — Post-Attempt 1 Upgrade Step 3 Decisions
 
 1. **Neutral WhatsApp Brief Formatter (`lib/evidence/share-brief.ts`)**

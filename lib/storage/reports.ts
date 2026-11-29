@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
 import type { EvidenceComputedResult, EvidenceSnapshot, StoredEvidenceReport } from "@/lib/evidence/types";
 import { computeSnapshotSha256, EVIDENCE_ALGO_VERSION } from "@/lib/integrity/hash";
+import { ensureEvidenceReportsTable } from "./evidence-reports-ddl.mjs";
 import { getBundledSampleReport, SAMPLE_DEMO_REPORT_ID } from "./sample-report";
 
 export class PersistenceUnavailableError extends Error {
@@ -71,20 +72,7 @@ export class NeonPostgresReportRepository implements ReportRepository {
     if (this.tableEnsured) {
       return;
     }
-    const sql = neon(this.databaseUrl);
-    await sql`
-      CREATE TABLE IF NOT EXISTS evidence_reports (
-        id TEXT PRIMARY KEY,
-        version INTEGER NOT NULL,
-        supersedes_id TEXT NULL REFERENCES evidence_reports(id),
-        created_at TIMESTAMPTZ NOT NULL,
-        algo_version TEXT NOT NULL,
-        sha256 TEXT NOT NULL,
-        params_json JSONB NOT NULL,
-        snapshot_json JSONB NOT NULL,
-        derived_stats_json JSONB NOT NULL
-      )
-    `;
+    await ensureEvidenceReportsTable(neon(this.databaseUrl));
     this.tableEnsured = true;
   }
 
