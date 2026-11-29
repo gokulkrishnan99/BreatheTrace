@@ -2,7 +2,9 @@
 
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
+  Copy,
   Download,
   FileDown,
   RefreshCw,
@@ -12,6 +14,7 @@ import {
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { buildWhatsAppBrief } from "@/lib/evidence/share-brief";
 import {
   buildFrozenSnapshotDownload,
   verifySnapshotInBrowser,
@@ -41,6 +44,8 @@ export function VerifyReportClient({
   const [browserVerify, setBrowserVerify] = useState<BrowserVerificationResult | null>(null);
   const [browserVerifyError, setBrowserVerifyError] = useState<string | null>(null);
   const [browserVerifying, setBrowserVerifying] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "fallback">("idle");
+  const [briefPreview, setBriefPreview] = useState<string | null>(null);
 
   const runBrowserVerify = useCallback(async () => {
     setBrowserVerifying(true);
@@ -80,6 +85,32 @@ export function VerifyReportClient({
     link.click();
     link.remove();
     URL.revokeObjectURL(url);
+  };
+
+  const handleCopyWhatsAppBrief = async () => {
+    const verifyUrl =
+      typeof window !== "undefined"
+        ? `${window.location.origin}/v/${encodeURIComponent(report.id)}`
+        : `/v/${encodeURIComponent(report.id)}`;
+    const brief = buildWhatsAppBrief({
+      report,
+      verifyUrl,
+      statsOverride: verification.recomputedStats,
+    });
+
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(brief);
+        setCopyStatus("copied");
+        setBriefPreview(null);
+        return;
+      } catch {
+        // Fall back to displaying the brief text below if clipboard access is blocked.
+      }
+    }
+
+    setCopyStatus("fallback");
+    setBriefPreview(brief);
   };
 
   const handleRecompute = async () => {
@@ -155,6 +186,18 @@ export function VerifyReportClient({
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Download Frozen Snapshot
               </Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void handleCopyWhatsAppBrief()}
+              >
+                {copyStatus === "copied" ? (
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4" aria-hidden="true" />
+                )}
+                {copyStatus === "copied" ? "Copied WhatsApp Brief" : "Copy WhatsApp Brief"}
+              </Button>
               {stats.status === "ready" && (
                 <a
                   href={`/api/report/${encodeURIComponent(report.id)}/pdf`}
@@ -166,6 +209,38 @@ export function VerifyReportClient({
               )}
             </div>
           </div>
+          {copyStatus === "copied" && (
+            <p role="status" aria-live="polite" className="text-xs text-emerald-700 dark:text-emerald-300">
+              WhatsApp brief copied to clipboard with verification link and SHA-256 reference.
+            </p>
+          )}
+          {copyStatus === "fallback" && briefPreview && (
+            <div className="space-y-2 rounded-md border border-border bg-muted/40 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <p role="status" aria-live="polite" className="text-xs font-medium">
+                  Clipboard access was unavailable. Copy the WhatsApp brief manually below:
+                </p>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setCopyStatus("idle");
+                    setBriefPreview(null);
+                  }}
+                >
+                  Dismiss
+                </Button>
+              </div>
+              <textarea
+                readOnly
+                aria-label="WhatsApp brief text"
+                rows={7}
+                value={briefPreview}
+                className="w-full rounded-md border border-border bg-background p-2 font-mono text-xs"
+              />
+            </div>
+          )}
         </CardHeader>
 
         <CardContent className="space-y-4">

@@ -132,6 +132,18 @@ This log records key engineering decisions and assumptions made during Attempt 1
    - Enforces an independent **70% per-slice completeness gate** across the exact expected slice hours in `[startDate..endDate]` for the stored timezone, refusing slice claims if slice completeness is `< 70%` even when 24-hour overall completeness passes.
    - When `all_hours` is selected (or omitted), `focusWindow` and `focusWindowSummary` are omitted from canonical payloads so existing Attempt 1 snapshot hashes (`sample-demo-report`) remain unchanged.
 
+## 2026-11-29 — Post-Attempt 1 Upgrade Step 3 Decisions
+
+1. **Neutral WhatsApp Brief Formatter (`lib/evidence/share-brief.ts`)**
+   - Implemented as a zero-Node, browser-safe module (`buildWhatsAppBrief`) so `/v/{id}` generates copyable summaries strictly from the verified frozen snapshot without network calls or `node:crypto` imports.
+   - Runs `assertNeutralText` on every generated brief, prefixes `*[Illustrative demo data, not real measurements]*` on demo snapshots, includes Focus Window statistics when available, and withholds exposure/exceedance claims whenever PM2.5 completeness is `< 70%`.
+   - Includes a fallback preview panel in `VerifyReportClient` if `navigator.clipboard.writeText` is unavailable or blocked.
+
+2. **Dynamic OpenGraph Card (`lib/pdf/og-card-model.ts`, `app/v/[id]/opengraph-image.tsx`, `app/v/[id]/page.tsx`)**
+   - Extracted pure view-model construction into `buildOgCardModel` for deterministic unit testing separate from `next/og` `ImageResponse` Satori rendering.
+   - `app/v/[id]/opengraph-image.tsx` runs on `runtime = "nodejs"` with `force-dynamic`, reading strictly from `getStoredReportById` and `verifyStoredReport` (zero live API fetches), using system fonts so PNG generation works completely offline.
+   - `app/v/[id]/page.tsx` exports `generateMetadata` populated from the stored report's OpenGraph model so social/messaging link previews show verification state, period, demo disclosures, or completeness refusals.
+
 
 
 
