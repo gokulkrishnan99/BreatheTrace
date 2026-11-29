@@ -1,4 +1,5 @@
 export * from "./fetch-series";
+export * from "./focus-window";
 export * from "./letter";
 export * from "./sanitize";
 export * from "./stats";

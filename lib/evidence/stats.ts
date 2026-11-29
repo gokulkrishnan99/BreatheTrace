@@ -8,6 +8,12 @@ import {
   type PollutantCode,
   type RegionalStandardId,
 } from "@/lib/standards";
+import {
+  computeFocusWindowSummary,
+  normalizeFocusWindow,
+  type FocusWindowInput,
+  type FocusWindowSummary,
+} from "./focus-window";
 import { draftNeutralAuthorityLetter } from "./letter";
 import { sanitizeContextNote } from "./sanitize";
 import { getLocalTimeParts, normalizeReportTimezone } from "./timezone";
@@ -36,6 +42,7 @@ export interface BuildSnapshotInput {
   timezone?: string | null;
   purpose: ReportPurpose;
   standardId: RegionalStandardId;
+  focusWindow?: FocusWindowInput | null;
   optionalContextNote?: string | null;
   sourceLabels: string[];
   isDemo: boolean;
@@ -77,6 +84,7 @@ export function buildEvidenceSnapshot(input: BuildSnapshotInput): EvidenceSnapsh
   parseExpectedHours(input.startDate, input.endDate);
   const cell = roundCoordToGrid(input.lat, input.lon);
   const timezone = normalizeReportTimezone(input.timezone);
+  const focusWindow = normalizeFocusWindow(input.focusWindow);
   const sanitizedNote = sanitizeContextNote(input.optionalContextNote);
   const capturedDate = new Date(input.capturedAt);
   if (Number.isNaN(capturedDate.getTime())) {
@@ -154,6 +162,7 @@ export function buildEvidenceSnapshot(input: BuildSnapshotInput): EvidenceSnapsh
     },
     purpose: input.purpose,
     standardId: input.standardId,
+    ...(focusWindow ? { focusWindow } : {}),
     optionalContextNote: sanitizedNote,
     sourceLabels,
     standardsUsed,
@@ -573,12 +582,38 @@ export function computeEvidenceReport(snapshot: EvidenceSnapshot): EvidenceCompu
     });
 
   const worstDays = allDays.slice(0, 5);
+  const regionalPm25Limit =
+    snapshot.thresholdsUsed.find(
+      (t) => t.standardId !== "who-2021" && t.pollutant === "pm2_5" && t.averagingPeriod === "24h"
+    )?.limit ?? null;
+
+  const focusWindowSummary: FocusWindowSummary | undefined = snapshot.focusWindow
+    ? computeFocusWindowSummary({
+        config: snapshot.focusWindow,
+        startDate: snapshot.period.startDate,
+        endDate: snapshot.period.endDate,
+        timezone: snapshot.period.timezone,
+        localParts,
+        cleanPm25: cleanByPollutant.pm2_5,
+        cleanPm10: cleanByPollutant.pm10,
+        cleanNo2: cleanByPollutant.no2,
+        cleanO3: cleanByPollutant.o3,
+        cleanSo2: cleanByPollutant.so2,
+        cleanCo: cleanByPollutant.co,
+        whoPm25LimitUgM3: whoPm25Limit,
+        regionalPm25LimitUgM3: regionalPm25Limit,
+        sources,
+        isDemo: snapshot.isDemo,
+      })
+    : undefined;
+
   const letter = draftNeutralAuthorityLetter(snapshot, {
     summaryMetrics,
     exceedanceTable,
     worstDays,
     overallCompletenessPct,
     limitations,
+    ...(focusWindowSummary ? { focusWindowSummary } : {}),
   });
 
   return {
@@ -597,6 +632,7 @@ export function computeEvidenceReport(snapshot: EvidenceSnapshot): EvidenceCompu
     diurnalProfile,
     weekdayProfile,
     worstDays,
+    ...(focusWindowSummary ? { focusWindowSummary } : {}),
     limitations,
     letter,
   };

@@ -270,6 +270,11 @@ export async function renderEvidencePackPdf(
     `This Evidence Pack summarizes ambient air quality conditions for ${snap.location.label} (${snap.location.lat.toFixed(2)}, ${snap.location.lon.toFixed(2)}) over ${snap.period.startDate} to ${snap.period.endDate}.`,
     stats.confidencePlainExplanation,
     `Average PM2.5 during the period was ${stats.summaryMetrics.pm25Mean.value ?? "N/A"} ug/m3 (median ${stats.summaryMetrics.pm25P50.value ?? "N/A"} ug/m3, 95th percentile ${stats.summaryMetrics.pm25P95.value ?? "N/A"} ug/m3). Average PM10 was ${stats.summaryMetrics.pm10Mean.value ?? "N/A"} ug/m3 and average NO2 was ${stats.summaryMetrics.no2Mean.value ?? "N/A"} ug/m3.`,
+    stats.focusWindowSummary
+      ? stats.focusWindowSummary.status === "ready"
+        ? `Focus Window (${stats.focusWindowSummary.config.label}, ${stats.focusWindowSummary.timezone}): PM2.5 mean ${stats.focusWindowSummary.pm25Mean.value ?? "N/A"} ug/m3 across ${stats.focusWindowSummary.observedHours}/${stats.focusWindowSummary.expectedHours} slice hours (${stats.focusWindowSummary.pm25CompletenessPct}% complete).`
+        : `Focus Window (${stats.focusWindowSummary.config.label}): insufficient slice completeness (${stats.focusWindowSummary.pm25CompletenessPct}% < 70%).`
+      : "",
     snap.optionalContextNote ? `Community context note: ${snap.optionalContextNote}` : "",
   ]
     .filter(Boolean)

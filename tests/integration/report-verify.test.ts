@@ -93,6 +93,36 @@ describe("Report creation, /verify, and /pdf integration routes", () => {
     expect(previewBody.persistenceConfigured).toBe(false);
     expect(previewBody.sha256).toHaveLength(64);
 
+    // Dry-run preview with Focus Window (school_hours)
+    const fwPreviewRes = await postReportRoute(
+      new Request("http://localhost:3000/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lat: 12.97,
+          lon: 77.64,
+          label: "Bengaluru (Indiranagar)",
+          startDate: "2026-11-15",
+          endDate: "2026-11-28",
+          timezone: "Asia/Kolkata",
+          purpose: "school",
+          standardId: "in-naqi",
+          mode: "demo",
+          demoCity: "bengaluru",
+          focusWindow: { preset: "school_hours" },
+          dryRun: true,
+        }),
+      })
+    );
+    expect(fwPreviewRes.status).toBe(200);
+    const fwBody = (await fwPreviewRes.json()) as {
+      sha256: string;
+      stats: { focusWindowSummary?: { status: string; expectedHours: number } };
+    };
+    expect(fwBody.sha256).not.toBe(previewBody.sha256);
+    expect(fwBody.stats.focusWindowSummary?.status).toBe("ready");
+    expect(fwBody.stats.focusWindowSummary?.expectedHours).toBe(70);
+
     // Save without DATABASE_URL returns 503 with clear explanation
     const saveRes = await postReportRoute(
       new Request("http://localhost:3000/api/report", {

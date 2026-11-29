@@ -124,6 +124,15 @@ This log records key engineering decisions and assumptions made during Attempt 1
    - `lib/integrity/web-crypto.ts` shares `toCanonicalJson` (`lib/integrity/canonical-json.ts`) with zero Node built-ins so client components on `/v/{id}` compute SHA-256 directly via `crypto.subtle.digest("SHA-256", ...)` over `canonical({ algoVersion, snapshot })`.
    - The **"Download Frozen Snapshot"** button exports the exact UTF-8 canonical `{ algoVersion, snapshot }` JSON bytes (`breathetrace-snapshot-{id}.json`), enabling independent offline verification via `sha256sum` with byte-for-byte parity against the server digest.
 
+## 2026-11-29 — Post-Attempt 1 Upgrade Step 2 Decisions
+
+1. **Focus Window Slicing (`lib/evidence/focus-window.ts`)**
+   - Supports presets `school_hours` (`08:00–15:00` weekdays), `morning_commute` (`07:00–10:00` all days), `custom` (validated integer `0 <= startHour < endHour <= 24`, day filter `all | weekdays | weekends`), and `all_hours` (no slice).
+   - Uses half-open `[startHour, endHour)` hour buckets evaluated deterministically in `snapshot.period.timezone` (e.g., `08:00–15:00` covers local hours `08` through `14` inclusive).
+   - Enforces an independent **70% per-slice completeness gate** across the exact expected slice hours in `[startDate..endDate]` for the stored timezone, refusing slice claims if slice completeness is `< 70%` even when 24-hour overall completeness passes.
+   - When `all_hours` is selected (or omitted), `focusWindow` and `focusWindowSummary` are omitted from canonical payloads so existing Attempt 1 snapshot hashes (`sample-demo-report`) remain unchanged.
+
+
 
 
 

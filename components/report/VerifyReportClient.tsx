@@ -294,6 +294,56 @@ export function VerifyReportClient({
             </CardContent>
           </Card>
 
+          {stats.focusWindowSummary && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Focus Window Slice: {stats.focusWindowSummary.config.label}</CardTitle>
+                <CardDescription>
+                  Evaluated in {stats.focusWindowSummary.timezone} ·{" "}
+                  {stats.focusWindowSummary.observedHours}/{stats.focusWindowSummary.expectedHours}{" "}
+                  slice hours across {stats.focusWindowSummary.activeDaysCount} day(s)
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="text-xs">
+                {stats.focusWindowSummary.status === "insufficient_data" ? (
+                  <div
+                    role="alert"
+                    className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-destructive space-y-1"
+                  >
+                    <p className="font-semibold">{stats.focusWindowSummary.refusalReason}</p>
+                    <p>{stats.focusWindowSummary.guidanceToCollectMore}</p>
+                  </div>
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    {[
+                      { label: "Slice PM2.5 Mean", stat: stats.focusWindowSummary.pm25Mean },
+                      { label: "Slice PM2.5 P90", stat: stats.focusWindowSummary.pm25P90 },
+                      { label: "Slice PM2.5 Max", stat: stats.focusWindowSummary.pm25Max },
+                      { label: "Slice PM10 Mean", stat: stats.focusWindowSummary.pm10Mean },
+                      { label: "Slice NO₂ Mean", stat: stats.focusWindowSummary.no2Mean },
+                      {
+                        label: "Slice WHO PM2.5 Exceedance Hours",
+                        stat: stats.focusWindowSummary.exceedanceHoursWhoPm25,
+                      },
+                    ].map((item) => (
+                      <div key={item.label} className="rounded-md border border-border p-3 space-y-1">
+                        <p className="text-muted-foreground">{item.label}</p>
+                        <p className="text-lg font-bold">
+                          {item.stat.value ?? "N/A"}{" "}
+                          <span className="text-xs font-normal">{item.stat.unit}</span>
+                        </p>
+                        <p className="text-muted-foreground">
+                          n={item.stat.n} · {item.stat.completeness}% slice complete · Confidence:{" "}
+                          {item.stat.confidence}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardHeader>
               <CardTitle>Exceedances vs WHO 2021 &amp; National Standards</CardTitle>

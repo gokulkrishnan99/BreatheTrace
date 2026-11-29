@@ -5,6 +5,7 @@ import { AlertTriangle, CheckCircle2, FileText } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { FocusWindowDayFilter, FocusWindowPreset } from "@/lib/evidence/focus-window";
 import type { EvidenceComputedResult, EvidenceSnapshot, ReportPurpose } from "@/lib/evidence/types";
 import type { RegionalStandardId } from "@/lib/standards";
 
@@ -62,6 +63,10 @@ export function EvidenceWizard({
   const [startDate, setStartDate] = useState(defaults.startDate);
   const [endDate, setEndDate] = useState(defaults.endDate);
   const [timezone, setTimezone] = useState("Asia/Kolkata");
+  const [focusPreset, setFocusPreset] = useState<"all_hours" | FocusWindowPreset>("all_hours");
+  const [customStartHour, setCustomStartHour] = useState(8);
+  const [customEndHour, setCustomEndHour] = useState(15);
+  const [customDays, setCustomDays] = useState<FocusWindowDayFilter>("weekdays");
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -73,6 +78,34 @@ export function EvidenceWizard({
     sha256: string;
   } | null>(null);
 
+  const buildReportPayload = (dryRun: boolean) => ({
+    lat: Number(lat),
+    lon: Number(lon),
+    label,
+    startDate,
+    endDate,
+    timezone,
+    purpose,
+    standardId,
+    mode,
+    demoCity,
+    optionalContextNote: optionalContextNote.trim() || undefined,
+    ...(focusPreset !== "all_hours"
+      ? {
+          focusWindow:
+            focusPreset === "custom"
+              ? {
+                  preset: "custom" as const,
+                  startHour: customStartHour,
+                  endHour: customEndHour,
+                  days: customDays,
+                }
+              : { preset: focusPreset },
+        }
+      : {}),
+    dryRun,
+  });
+
   const runPreview = async () => {
     setLoading(true);
     setErrorMsg(null);
@@ -81,20 +114,7 @@ export function EvidenceWizard({
       const res = await fetch("/api/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lat: Number(lat),
-          lon: Number(lon),
-          label,
-          startDate,
-          endDate,
-          timezone,
-          purpose,
-          standardId,
-          mode,
-          demoCity,
-          optionalContextNote: optionalContextNote.trim() || undefined,
-          dryRun: true,
-        }),
+        body: JSON.stringify(buildReportPayload(true)),
       });
       const body = (await res.json()) as PreviewPayload & {
         error?: string;
@@ -123,20 +143,7 @@ export function EvidenceWizard({
       const res = await fetch("/api/report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          lat: Number(lat),
-          lon: Number(lon),
-          label,
-          startDate,
-          endDate,
-          timezone,
-          purpose,
-          standardId,
-          mode,
-          demoCity,
-          optionalContextNote: optionalContextNote.trim() || undefined,
-          dryRun: false,
-        }),
+        body: JSON.stringify(buildReportPayload(false)),
       });
       const body = (await res.json()) as {
         reportId?: string;
@@ -344,43 +351,114 @@ export function EvidenceWizard({
           )}
 
           {step === 3 && (
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div className="space-y-1">
-                <label htmlFor="wiz-start" className="text-xs font-medium text-muted-foreground">
-                  Start Date (UTC)
-                </label>
-                <input
-                  id="wiz-start"
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
-                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
-                />
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="space-y-1">
+                  <label htmlFor="wiz-start" className="text-xs font-medium text-muted-foreground">
+                    Start Date (UTC)
+                  </label>
+                  <input
+                    id="wiz-start"
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="wiz-end" className="text-xs font-medium text-muted-foreground">
+                    End Date (UTC, max 90 days)
+                  </label>
+                  <input
+                    id="wiz-end"
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="wiz-tz" className="text-xs font-medium text-muted-foreground">
+                    Profile Timezone (IANA)
+                  </label>
+                  <input
+                    id="wiz-tz"
+                    value={timezone}
+                    onChange={(e) => setTimezone(e.target.value)}
+                    className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-1">
-                <label htmlFor="wiz-end" className="text-xs font-medium text-muted-foreground">
-                  End Date (UTC, max 90 days)
-                </label>
-                <input
-                  id="wiz-end"
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
-                />
-              </div>
+              <div className="space-y-3 rounded-md border border-border bg-muted/30 p-3">
+                <div className="space-y-1">
+                  <label htmlFor="wiz-focus" className="text-xs font-medium text-muted-foreground">
+                    Focus Window Slice (evaluated in {timezone})
+                  </label>
+                  <select
+                    id="wiz-focus"
+                    value={focusPreset}
+                    onChange={(e) =>
+                      setFocusPreset(e.target.value as "all_hours" | FocusWindowPreset)
+                    }
+                    className="h-9 w-full rounded-md border border-border bg-background px-2.5 text-sm"
+                  >
+                    <option value="all_hours">All Hours (Full 24h Period Only)</option>
+                    <option value="school_hours">School Hours (08:00–15:00 Weekdays)</option>
+                    <option value="morning_commute">Morning Commute (07:00–10:00 All Days)</option>
+                    <option value="custom">Custom Window</option>
+                  </select>
+                </div>
 
-              <div className="space-y-1">
-                <label htmlFor="wiz-tz" className="text-xs font-medium text-muted-foreground">
-                  Profile Timezone (IANA)
-                </label>
-                <input
-                  id="wiz-tz"
-                  value={timezone}
-                  onChange={(e) => setTimezone(e.target.value)}
-                  className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
-                />
+                {focusPreset === "custom" && (
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="space-y-1">
+                      <label htmlFor="wiz-fw-start" className="text-xs text-muted-foreground">
+                        Start Hour (0–23)
+                      </label>
+                      <input
+                        id="wiz-fw-start"
+                        type="number"
+                        min={0}
+                        max={23}
+                        value={customStartHour}
+                        onChange={(e) => setCustomStartHour(Number(e.target.value))}
+                        className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="wiz-fw-end" className="text-xs text-muted-foreground">
+                        End Hour (1–24, exclusive)
+                      </label>
+                      <input
+                        id="wiz-fw-end"
+                        type="number"
+                        min={1}
+                        max={24}
+                        value={customEndHour}
+                        onChange={(e) => setCustomEndHour(Number(e.target.value))}
+                        className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="wiz-fw-days" className="text-xs text-muted-foreground">
+                        Day Filter
+                      </label>
+                      <select
+                        id="wiz-fw-days"
+                        value={customDays}
+                        onChange={(e) => setCustomDays(e.target.value as FocusWindowDayFilter)}
+                        className="h-9 w-full rounded-md border border-border bg-background px-2.5 text-sm"
+                      >
+                        <option value="all">All Days</option>
+                        <option value="weekdays">Weekdays (Mon–Fri)</option>
+                        <option value="weekends">Weekends (Sat–Sun)</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -432,6 +510,31 @@ export function EvidenceWizard({
                     <strong>{preview.stats.summaryMetrics.pm25P90.value} µg/m³</strong> · Max:{" "}
                     <strong>{preview.stats.summaryMetrics.pm25Max.value} µg/m³</strong>
                   </p>
+                  {preview.stats.focusWindowSummary && (
+                    <div className="rounded border border-border bg-background p-2.5">
+                      <p className="font-semibold text-foreground">
+                        {preview.stats.focusWindowSummary.config.label} (
+                        {preview.stats.focusWindowSummary.timezone})
+                      </p>
+                      {preview.stats.focusWindowSummary.status === "ready" ? (
+                        <p className="text-muted-foreground">
+                          Slice PM2.5 Mean:{" "}
+                          <strong>{preview.stats.focusWindowSummary.pm25Mean.value} µg/m³</strong> ·
+                          P90:{" "}
+                          <strong>{preview.stats.focusWindowSummary.pm25P90.value} µg/m³</strong> ·
+                          WHO Exceedances:{" "}
+                          <strong>
+                            {preview.stats.focusWindowSummary.exceedanceHoursWhoPm25.value}h
+                          </strong>{" "}
+                          ({preview.stats.focusWindowSummary.pm25CompletenessPct}% slice complete)
+                        </p>
+                      ) : (
+                        <p className="text-destructive">
+                          {preview.stats.focusWindowSummary.refusalReason}
+                        </p>
+                      )}
+                    </div>
+                  )}
                   <p className="text-muted-foreground">{preview.stats.confidencePlainExplanation}</p>
                 </div>
               )}

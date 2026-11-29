@@ -7,6 +7,7 @@ import type {
   StandardId,
   VerificationStatus,
 } from "@/lib/standards";
+import type { FocusWindowConfig, FocusWindowSummary } from "./focus-window";
 
 export type ReportPurpose = "school" | "neighbourhood" | "workplace";
 
@@ -70,6 +71,7 @@ export interface EvidenceSnapshot {
   };
   purpose: ReportPurpose;
   standardId: RegionalStandardId;
+  focusWindow?: FocusWindowConfig;
   optionalContextNote: string | null;
   sourceLabels: string[];
   standardsUsed: FrozenStandardVersion[];
@@ -149,6 +151,7 @@ export interface EvidenceComputedResult {
   diurnalProfile: DiurnalBucket[];
   weekdayProfile: WeekdayBucket[];
   worstDays: WorstDayRow[];
+  focusWindowSummary?: FocusWindowSummary;
   limitations: string;
   letter: DraftedLetter | null;
 }

@@ -28,6 +28,14 @@ const CreateReportBodySchema = z.object({
   mode: z.enum(["live", "demo"]).default("live"),
   demoCity: z.enum(["bengaluru", "delhi"]).optional(),
   optionalContextNote: z.string().max(300).optional(),
+  focusWindow: z
+    .object({
+      preset: z.enum(["all_hours", "school_hours", "morning_commute", "custom"]),
+      startHour: z.number().int().min(0).max(23).optional(),
+      endHour: z.number().int().min(1).max(24).optional(),
+      days: z.enum(["all", "weekdays", "weekends"]).optional(),
+    })
+    .optional(),
   supersedesId: z.string().trim().min(1).max(64).optional(),
   dryRun: z.boolean().default(false),
 });
@@ -81,6 +89,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       timezone: body.timezone ?? "Asia/Kolkata",
       purpose: body.purpose,
       standardId: body.standardId,
+      ...(body.focusWindow ? { focusWindow: body.focusWindow } : {}),
       optionalContextNote: body.optionalContextNote ?? null,
       sourceLabels: seriesResult.sourceLabels,
       isDemo: seriesResult.isDemo,

@@ -31,6 +31,7 @@ export function draftNeutralAuthorityLetter(
     | "exceedanceTable"
     | "worstDays"
     | "overallCompletenessPct"
+    | "focusWindowSummary"
     | "limitations"
   >
 ): DraftedLetter {
@@ -68,6 +69,13 @@ export function draftNeutralAuthorityLetter(
     ? ` The highest daily mean PM2.5 estimate occurred on ${worstDay.localDate} (${worstDay.pm25Mean.value ?? "N/A"} ug/m3 daily mean; peak ${worstDay.pm25Max.value ?? "N/A"} ug/m3).`
     : "";
 
+  const fw = computed.focusWindowSummary;
+  const focusWindowSentence = fw
+    ? fw.status === "ready"
+      ? `During the selected focus window (${fw.config.label}, ${fw.timezone}, completeness ${fw.pm25CompletenessPct}% across ${fw.observedHours}/${fw.expectedHours} hours), PM2.5 estimates averaged ${fw.pm25Mean.value ?? "N/A"} ug/m3 (P90: ${fw.pm25P90.value ?? "N/A"} ug/m3, peak: ${fw.pm25Max.value ?? "N/A"} ug/m3), exceeding the WHO 2021 24-hour guideline level during ${fw.exceedanceHoursWhoPm25.value ?? 0} slice hour(s) (${fw.percentExceedingWhoPm25.value ?? 0}%).`
+      : `Focus window slice note (${fw.config.label}, ${fw.timezone}): ${fw.refusalReason ?? "Slice completeness fell below 70%."}`
+    : "";
+
   const subject = `Request for Air Quality Review and Monitoring Support: ${snapshot.location.label} (${snapshot.period.startDate} to ${snapshot.period.endDate})`;
 
   const bodyMarkdown = [
@@ -80,6 +88,7 @@ export function draftNeutralAuthorityLetter(
     "",
     contextSentence +
       `Available atmospheric model estimates (completeness: ${computed.overallCompletenessPct}%) indicate a period mean PM2.5 of ${pm25Mean ?? "N/A"} ug/m3, a 90th-percentile hourly level of ${pm25P90 ?? "N/A"} ug/m3, and a peak hourly estimate of ${pm25Max ?? "N/A"} ug/m3. ${whoSentence}${natSentence}${worstDaySentence}`,
+    focusWindowSentence,
     "",
     "These patterns are consistent with elevated fine-particulate exposure that may warrant local verification and precautionary mitigation measures (such as dust suppression, traffic-flow management near sensitive hours, or temporary siting of an official reference monitor).",
     "",
