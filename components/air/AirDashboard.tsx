@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { DemoBanner } from "@/components/layout/DemoBanner";
+import { AssistantPanel } from "@/components/chat/AssistantPanel";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -178,6 +179,15 @@ export function AirDashboard({ mode, initialAir, initialForecast }: AirDashboard
       )}
 
       {forecastData && <ForecastChart data={forecastData} />}
+
+      <AssistantPanel
+        lat={location.lat}
+        lon={location.lon}
+        label={airData?.location.label ?? location.label}
+        standardId={standardId}
+        mode={mode}
+        demoCity={location.demoCity}
+      />
     </div>
   );
 }

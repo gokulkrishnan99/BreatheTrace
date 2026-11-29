@@ -104,5 +104,20 @@ This log records key engineering decisions and assumptions made during Attempt 1
    - When `DATABASE_URL` (Neon Postgres) is configured, reports are stored immutably in `evidence_reports` and revisions link to prior reports via `supersedes_id` with incremented `version`.
    - Without `DATABASE_URL`, saving new reports is disabled (`503 PERSISTENCE_NOT_CONFIGURED`) with a clear UI notice, while `data/demo/sample-report.json` (generated via `scripts/generate-sample-report.ts` using `lib/evidence` + `lib/integrity`) remains fully verifiable at `/v/sample-demo-report`.
 
+## 2026-11-29 — Step 2f Decisions
+
+1. **3-Tool Grounded Assistant & Zero-SDK REST Adapters**
+   - Attempt 1 exposes strictly 3 Zod-validated tools (`get_current_air`, `get_forecast`, `get_history_stats`), defaulting history queries to the last 14 completed UTC days.
+   - `lib/agent/provider.ts` calls Gemini or Anthropic REST endpoints directly with 8 s timeouts and runtime env keys (`LLM_PROVIDER`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`), avoiding extra provider SDK dependencies and falling back automatically to deterministic templates in zero-key mode.
+
+2. **Post-Generation Numeric Claim Verifier & 1-Retry Fallback**
+   - `verifyNumericClaims` strips allowlisted structural/chemical/standard tokens (`PM2.5`, `PM10`, `NO2`, `O3`, `SO2`, `CO`, `N95`, `FFP2`, `WHO 2021`, `NAAQS 2009`, `0-500`, `1-6`, `70%`, ISO dates, `HH:MM`, `24-hour`/`48-hour`/`14-day`, `112`/`911`/`108`, ordered list prefixes) and checks every remaining numeric token against executed tool outputs within tolerance `max(0.15, 1.5%)`.
+   - On verification or neutrality failure, the orchestrator regenerates once with explicit violation feedback; if attempt 2 fails or the LLM errors, it returns `buildDeterministicTemplateResponse`.
+
+3. **Rate Limiting & Safety**
+   - `POST /api/chat` enforces 20 requests/hour per hashed client IP (`ChatRateLimiter`, using Upstash Redis REST when configured and bounded in-memory storage otherwise).
+   - User prompts are screened for emergency symptoms, medical dosing requests, prompt-injection strings, and accusatory/defamatory bait, injecting deterministic non-overridable safety prefixes.
+
+
 
 
